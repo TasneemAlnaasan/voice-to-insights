@@ -1,7 +1,7 @@
 """
 Voice-to-Insight Agent — FastAPI backend.
 
-Pipeline:  audio -> /api/transcribe (OpenAI STT) -> /api/understand (OpenAI
+Pipeline:  audio -> /api/transcribe (GROQ Whisper) -> /api/understand (GROQ
 structured output + action) -> dashboard. The two steps are separate endpoints
 so the frontend can render each stage as it completes for a live audience.
 """
@@ -40,9 +40,9 @@ def health() -> dict:
     """Report which integrations are configured — handy to check before a demo."""
     return {
         "ok": True,
-        "openai_configured": bool(os.getenv("OPENAI_API_KEY")),
-        "transcribe_backend": stt.active_backend(),              # "openai" or "local"
-        "understand_backend": understand.active_backend(),       # "openai" or "local"
+        "groq_configured": bool(os.getenv("GROQ_API_KEY")),
+        "transcribe_backend": stt.active_backend(),              # "groq" or "local"
+        "understand_backend": understand.active_backend(),       # "groq" or "local"
         "notion_configured": bool(os.getenv("NOTION_API_KEY") and os.getenv("NOTION_DATABASE_ID")),
     }
 

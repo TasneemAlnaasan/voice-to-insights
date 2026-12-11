@@ -2,7 +2,7 @@
 Speech-to-text with two interchangeable backends, chosen at startup via the
 TRANSCRIBE_BACKEND env var:
 
-  - "openai" (default): gpt-4o-transcribe via the OpenAI API. Nothing to install.
+  - "groq" (default): whisper-large-v3 via the groq API. Nothing to install.
   - "local":            OpenAI's Whisper weights running on your machine via
                         faster-whisper (CTranslate2 runtime). Fully offline.
 
@@ -17,8 +17,8 @@ import os
 
 from openai import OpenAI
 
-# --- OpenAI API backend ----------------------------------------------------
-OPENAI_STT_MODEL = "whisper-large-v3"
+# --- Groq API backend (uses the OpenAI SDK pointed at Groq's base URL) -----
+GROQ_STT_MODEL = "whisper-large-v3"
 
 # --- Local Whisper backend -------------------------------------------------
 # tiny | base | small | medium | large-v3. "small" is a good live-demo balance;
@@ -34,11 +34,11 @@ class STTError(RuntimeError):
 
 
 def active_backend() -> str:
-    return os.getenv("TRANSCRIBE_BACKEND", "openai").strip().lower()
+    return os.getenv("TRANSCRIBE_BACKEND", "groq").strip().lower()
 
 
 def _detect_locale(text: str) -> str:
-    """Rough label from the script(s) present — used for the OpenAI API path,
+    """Rough label from the script(s) present — used for the GROQ API path,
     which doesn't return a language field."""
     has_ar = any("؀" <= c <= "ۿ" for c in text)
     has_latin = any(("a" <= c.lower() <= "z") for c in text)
@@ -51,8 +51,8 @@ def _detect_locale(text: str) -> str:
     return "unknown"
 
 
-# --- Backend: OpenAI API ---------------------------------------------------
-def _transcribe_openai(audio_path: str) -> dict:
+# --- Backend: GROQ API ---------------------------------------------------
+def _transcribe_groq(audio_path: str) -> dict:
     key = os.getenv("GROQ_API_KEY")
     if not key:
         raise STTError("GROQ_API_KEY is not set — add it to your .env file.")
@@ -61,13 +61,13 @@ def _transcribe_openai(audio_path: str) -> dict:
         client = OpenAI(api_key=key, base_url="https://api.groq.com/openai/v1")
         with open(audio_path, "rb") as f:
             result = client.audio.transcriptions.create(
-                model=OPENAI_STT_MODEL,
+                model=GROQ_STT_MODEL,
                 file=f,
                 # No `language=` → let the model auto-detect (needed for code-switching).
                 prompt="The audio may mix Arabic (including Lebanese dialect) and English.",
             )
     except Exception as exc:
-        raise STTError(f"OpenAI transcription failed: {exc}") from exc
+        raise STTError(f"Groq transcription failed: {exc}") from exc
 
     text = (getattr(result, "text", "") or "").strip()
     return {"transcript": text, "locale": _detect_locale(text)}
@@ -122,7 +122,7 @@ def _transcribe_local(audio_path: str) -> dict:
 def transcribe(audio_path: str) -> dict:
     """Return {"transcript": str, "locale": str}. Raises STTError on failure."""
     backend = active_backend()
-    result = _transcribe_local(audio_path) if backend == "local" else _transcribe_openai(audio_path)
+    result = _transcribe_local(audio_path) if backend == "local" else _transcribe_groq(audio_path)
 
     if not result["transcript"]:
         raise STTError("Transcription returned empty text — was there any speech?")

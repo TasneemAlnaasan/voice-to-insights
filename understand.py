@@ -4,7 +4,7 @@ Understanding layer: transcript -> intent classification + structured extraction
 Two interchangeable "brains" behind the SAME strict-JSON contract, chosen at
 startup via the UNDERSTAND_BACKEND env var:
 
-  - "openai" (default): gpt-4o via the OpenAI API.
+  - "groq" (default):   openai/gpt-oss-20b via the Groq API (OpenAI-compatible).
   - "local":            a small model (e.g. Qwen2.5-1.5B-Instruct) served by
                         llama.cpp's OpenAI-compatible server.
 
@@ -131,7 +131,7 @@ RESPONSE_FORMAT = {
 
 # --- Backend selection -----------------------------------------------------
 def active_backend() -> str:
-    return os.getenv("UNDERSTAND_BACKEND", "openai").strip().lower()
+    return os.getenv("UNDERSTAND_BACKEND", "groq").strip().lower()
 
 
 def _resolve_client() -> tuple[OpenAI, str]:
