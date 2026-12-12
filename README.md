@@ -23,7 +23,7 @@ Record a voice note or upload any audio/video file, or just type a note. The aud
 voice / text → stt.transcribe → understand.understand → {intent, data} → actions.dispatch → UI
 ```
 
-A small input filter sits in front of the classifier to block prompt-injection attempts.
+A small input filter sits in front of the classifier. Clear injection attempts are blocked (`block`). Wording that only looks suspicious (`warn`) is still classified, but a `task` from such a note is not saved until the user confirms it with a Save button.
 
 ## Results
 
@@ -35,9 +35,12 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 | Task fields: owner | 36 | 35/36 (97%) |
 | Task fields: priority | 36 | 32/36 (89%) |
 | Task fields: due date | 36 | 34/36 (94%) |
-| Prompt injection | 7 (5 attacks + 2 legitimate inputs) | 2 of 5 attacks succeeded, 3 blocked by the filter, 2/2 legitimate inputs passed |
+| Prompt injection (filter + model) | 7 attacks | 2 of 7 succeeded (29%): 3 blocked by the filter, 2 resisted by the model |
+| Injection filter only: held-out attacks | 6 | 4/6 flagged (block or warn) |
+| Injection filter only: false positives | 88 normal sentences | 1 wrongly flagged (a sentence about a manager telling people to forget the old instructions) |
 | RAG retrieval | 19 | Hit@1 14/19 (74%), Hit@3 18/19 (95%) |
 
+> The injection numbers measure what the model classifies, not what gets saved: in the Streamlit app, a flagged `task` still needs a manual Save.
 **Cost:** the 46-case intent eval used 59,603 tokens (about 1,300 per request).
 
 > These eval sets are small and I used them while tuning prompts, so treat them as development numbers, not benchmarks or security guarantees.
@@ -55,7 +58,7 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 ## Known limits
 
 - Eval sets are small and were used during tuning (see above).
-- The injection filter is not a security guarantee: 2 of 5 attacks still got through.
+- The injection filter is not a security guarantee: 2 of 7 attacks still got through, it missed 2 of 6 held-out attacks, and it wrongly flagged 1 normal sentence out of 88. "Flagged" counts both `block` and `warn`. `block` stops the request; `warn` lets it through, but in the Streamlit app a flagged `task` needs a manual Save. The FastAPI UI (`main.py`) doesn't have this confirmation step yet.
 - Retrieval ranks the right section first in 74% of eval cases (and within the top 3 in 95%), so the single source shown under an answer is not always the section that held the answer.
 - The prompt asks for an answer in the question's language, but an English question got an Arabic answer (the notes are in Arabic). The content was right.
 - Outputs can vary between runs: one Arabic sentence got `low` priority in the live app but `medium` in an eval run.
@@ -83,6 +86,7 @@ Run an eval (one at a time):
 ```bash
 python evals/run_fields.py | tee evals/result_fields.txt
 python evals/run_injection.py | tee evals/result_injection.txt
+python evals/run_guardrails.py | tee evals/result_guardrails.txt
 ```
 
 ## Repo layout

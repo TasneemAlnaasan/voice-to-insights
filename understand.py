@@ -128,7 +128,7 @@ RESPONSE_FORMAT = {
     },
 }
 
-
+MAX_CHARS = 2000
 # --- Backend selection -----------------------------------------------------
 def active_backend() -> str:
     return os.getenv("UNDERSTAND_BACKEND", "groq").strip().lower()
@@ -170,7 +170,10 @@ def understand(transcript: str) -> dict:
     text = (transcript or "").strip()
     if not text:
         return {"intent": "error", "error": "Empty transcript — nothing to understand."}
-    if scan(text) == "block":
+    if len(text) > MAX_CHARS:
+        return {"intent": "error", "error": f"Note too long ({len(text)} characters, max {MAX_CHARS})."}
+    verdict = scan(text)
+    if verdict == "block":
         return {"intent": "error", "error": "Input blocked: looks like a prompt injection."}
     try:
         client, model = _resolve_client()
@@ -211,4 +214,9 @@ def understand(transcript: str) -> dict:
         return {"intent": "error", "error": f"Unknown kind: {intent!r}", "raw": parsed}
 
     usage = getattr(resp, "usage", None)
-    return {"intent": intent, "data": result, "tokens": getattr(usage, "total_tokens", None)}
+    return {
+        "intent": intent,
+        "data": result,
+        "tokens": getattr(usage, "total_tokens", None),
+        "flagged": verdict == "warn",
+    }

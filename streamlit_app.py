@@ -1,6 +1,10 @@
 import os
 import tempfile
 
+import time                    
+from collections import deque    
+from threading import Lock
+
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -18,6 +22,28 @@ import stt
 import understand
 
 db.init_db()
+
+MAX_REQUESTS = 30      # per window, shared by ALL visitors
+WINDOW_SECONDS = 600   # 10 minutes
+
+
+@st.cache_resource
+def _request_log():
+    return deque(), Lock()
+
+
+def allow_request():
+    """Shared rate limit that protects the Groq quota."""
+    log, lock = _request_log()
+    now = time.time()
+    with lock:
+        while log and now - log[0] > WINDOW_SECONDS:
+            log.popleft()
+        if len(log) >= MAX_REQUESTS:
+            return False
+        log.append(now)
+        return True
+
 
 SAMPLES = [
     "Remind Sarah to send the Q3 report by next Friday, it's high priority.",
@@ -73,6 +99,10 @@ def transcribe_bytes(data, filename):
 
 
 def run_pipeline(text):
+    if not allow_request():
+        st.error("The demo is busy right now. Please try again in a few minutes.")
+        return
+    st.session_state.pop("pending", None)
     with st.spinner("Understanding…"):
         result = understand.understand(text)
     if result["intent"] == "error":
@@ -80,6 +110,10 @@ def run_pipeline(text):
         return
     st.subheader("Classification: " + result["intent"])
     st.json(result["data"])
+    
+    if result.get("flagged") and result["intent"] == "task":
+        st.session_state["pending"] = result
+        return
     show_action(actions.dispatch(result["intent"], result["data"]))
 
 
@@ -94,6 +128,8 @@ if st.button("Transcribe + run voice note"):
     audio = recorded if recorded is not None else uploaded
     if audio is None:
         st.warning("Record or upload audio first.")
+    elif not allow_request():
+        st.error("The demo is busy right now. Please try again in a few minutes.")    
     else:
         try:
             with st.spinner("Transcribing…"):
@@ -120,6 +156,24 @@ if clicked or auto:
         st.warning("Type or pick a sample first.")
     else:
         run_pipeline(text)
+
+pending = st.session_state.get("pending")
+if pending:
+    box = st.empty()
+    with box.container():
+        st.warning(
+            "This note contains wording that looks like instructions to the assistant. "
+            "Check the task below before saving it."
+        )
+        st.json(pending["data"])
+    save_col, discard_col = st.columns(2)
+    if save_col.button("Save task"):
+        st.session_state.pop("pending")
+        box.empty()
+        show_action(actions.dispatch(pending["intent"], pending["data"]))
+    if discard_col.button("Discard"):
+        st.session_state.pop("pending")
+        st.rerun()
 
 st.divider()
 st.subheader("Running tasks")

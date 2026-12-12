@@ -112,14 +112,13 @@ desktop.ini
 .terraform/
 *.pub
 
-tasks.db .env
+
 tasks.db
 __pycache__/
 .fastembed/
 
 
 .env
-tasks.db
+.streamlit/secrets.toml
 .git
 __pycache__
-evals/result_*.txt
