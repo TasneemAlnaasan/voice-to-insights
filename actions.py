@@ -56,7 +56,7 @@ def _push_to_notion(task: dict) -> dict:
     except Exception as exc:
         return {"pushed": False, "reason": f"Notion request failed: {exc}"}
 
-def dispatch(intent: str, data: dict) -> dict:
+def dispatch(intent: str, data: dict, session_id: str) -> dict:
     """Take the action for a given intent and return a display-ready result."""
     if intent == "task":
         task = {
@@ -68,7 +68,7 @@ def dispatch(intent: str, data: dict) -> dict:
         }
         # القاعدة بتعطي الـ id بعد الحفظ
         # The database assigns the id after saving
-        task["id"] = db.add_task(task)
+        task["id"] = db.add_task(task, session_id)
         notion = _push_to_notion(task)
         return {"type": "task_added", "task": task, "notion": notion}
 

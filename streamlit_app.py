@@ -1,6 +1,6 @@
 import os
 import tempfile
-
+import uuid
 import time                    
 from collections import deque    
 from threading import Lock
@@ -114,10 +114,13 @@ def run_pipeline(text):
     if result.get("flagged") and result["intent"] == "task":
         st.session_state["pending"] = result
         return
-    show_action(actions.dispatch(result["intent"], result["data"]))
+    show_action(actions.dispatch(result["intent"], result["data"], SID))
 
 
 st.set_page_config(page_title="Voice-to-Insight", page_icon="🎙️")
+if "sid" not in st.session_state:
+    st.session_state["sid"] = uuid.uuid4().hex
+SID = st.session_state["sid"]
 st.title("🎙️ Voice-to-Insight Agent")
 st.caption("Arabic / English note → classify → act")
 
@@ -170,20 +173,20 @@ if pending:
     if save_col.button("Save task"):
         st.session_state.pop("pending")
         box.empty()
-        show_action(actions.dispatch(pending["intent"], pending["data"]))
+        show_action(actions.dispatch(pending["intent"], pending["data"], SID))
     if discard_col.button("Discard"):
         st.session_state.pop("pending")
         st.rerun()
 
 st.divider()
 st.subheader("Running tasks")
-tasks = db.list_tasks()
+tasks = db.list_tasks(SID)
 if not tasks:
     st.caption("No tasks yet.")
 for t in tasks:
     st.markdown(f"**{t['title']}**  \n{t['priority']} · {t.get('owner') or ''} · {t.get('due_date') or ''}")
 
-# The task list is shared between all visitors of the demo.
+# Tasks are private to each visitor session (a page refresh starts a new session).
 if tasks and st.button("Clear tasks"):
-    db.clear_tasks()
+    db.clear_tasks(SID)
     st.rerun()

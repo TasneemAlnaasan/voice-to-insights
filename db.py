@@ -21,27 +21,33 @@ def init_db():
                 owner TEXT,
                 due_date TEXT,
                 priority TEXT,
-                created_at TEXT
+                created_at TEXT,
+                session_id TEXT
             )
             """
         )
+        # Older databases were created without session_id: add it once.
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(tasks)")]
+        if "session_id" not in cols:
+            conn.execute("ALTER TABLE tasks ADD COLUMN session_id TEXT")
         conn.commit()
     finally:
         conn.close()
 
 
-def add_task(task: dict) -> int:
+def add_task(task: dict, session_id: str) -> int:
     conn = _connect()
     try:
         cur = conn.execute(
-            "INSERT INTO tasks (title, owner, due_date, priority, created_at) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO tasks (title, owner, due_date, priority, created_at, session_id) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
             (
                 task["title"],
                 task.get("owner"),
                 task.get("due_date"),
                 task.get("priority"),
                 task.get("created_at"),
+                session_id,
             ),
         )
         conn.commit()
@@ -50,19 +56,21 @@ def add_task(task: dict) -> int:
         conn.close()
 
 
-def list_tasks() -> list[dict]:
+def list_tasks(session_id: str) -> list[dict]:
     conn = _connect()
     try:
-        rows = conn.execute("SELECT * FROM tasks ORDER BY id DESC").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM tasks WHERE session_id = ? ORDER BY id DESC", (session_id,)
+        ).fetchall()
         return [dict(r) for r in rows]
     finally:
         conn.close()
 
 
-def clear_tasks() -> None:
+def clear_tasks(session_id: str) -> None:
     conn = _connect()
     try:
-        conn.execute("DELETE FROM tasks")
+        conn.execute("DELETE FROM tasks WHERE session_id = ?", (session_id,))
         conn.commit()
     finally:
         conn.close()

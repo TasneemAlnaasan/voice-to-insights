@@ -4,7 +4,7 @@ Arabic / English voice or text note → classify → act.
 
 **Live demo:** https://voice-to-insight.streamlit.app/
 
-> The demo's task list is shared between all visitors and resets when the app restarts. Please don't enter personal information.
+> Each visitor sees only the tasks added in their own browser session; a page refresh starts a new session. Tasks are stored in a SQLite file on the server and are lost when the app restarts. Please don't enter personal information.
 
 ## What it does
 
@@ -72,7 +72,6 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 - Fix soft-timing phrases ("whenever I can") so they map to `low` priority, and test the fix on new sentences the prompt hasn't seen.
 - Test speech-to-text on real human recordings, then decide whether a transcription hint or a correction step helps.
 - Make the answer follow the question's language more reliably.
-- Keep tasks per visitor (session state) instead of one shared list.
 
 ## Run locally
 
