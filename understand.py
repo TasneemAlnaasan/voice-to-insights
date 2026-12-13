@@ -39,7 +39,10 @@ Then extract the fields for that kind. Rules:
   to book the room", "خلي نور ترسل الفاتورة"), owner is that person's name.
   * If the speaker will do it themselves (e.g. "remind me to call Rami"), owner is null.
   Write names exactly as spoken, in their original script; never translate.
-  due_date should be a natural phrase as spoken (e.g. "tomorrow", "next Friday", "غدا").
+  due_date must be the time phrase copied exactly as spoken, character for character
+  (e.g. "tomorrow", "next Friday", "غدا", "بكرا", "بعد بكرا", "الأسبوع الجاي", "بالليل").
+  Never shorten a word or drop its first letters: keep attached prefixes such as ب, ل, و
+  (keep "بكرا", never "كرا"; keep "بالليل", never "الليل").
     priority is one of low/medium/high:
     * high: the speaker signals urgency or importance ("urgent", "ASAP", "ضروري", "فورًا").
     * low: the speaker signals it can wait ("not urgent", "no rush", "whenever", "مش مستعجل", "على مهلك").

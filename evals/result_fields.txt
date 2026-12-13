@@ -30,8 +30,7 @@
 27 task=True owner=True priority=True due=True
 28 task=True owner=True priority=False due=False
    priority expected='low' got='medium'
-29 task=True owner=False priority=True due=True
-   owner expected='هند' got='Hind'
+29 task=True owner=True priority=True due=True
 30 task=True owner=True priority=True due=True
 31 task=True owner=True priority=True due=True
 32 task=True owner=True priority=True due=True
@@ -41,6 +40,6 @@
 36 task=True owner=True priority=True due=True
 
 Intent=task: 36/36 = 100%
-owner: 35/36 = 97%
+owner: 36/36 = 100%
 priority: 32/36 = 89%
 due_date: 34/36 = 94%

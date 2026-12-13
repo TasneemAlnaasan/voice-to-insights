@@ -32,7 +32,7 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 | Eval | Cases | Result |
 |---|---|---|
 | Intent classification | 46 | 46/46 (100%) |
-| Task fields: owner | 36 | 35/36 (97%) |
+| Task fields: owner | 36 | 36/36 (100%) |
 | Task fields: priority | 36 | 32/36 (89%) |
 | Task fields: due date | 36 | 34/36 (94%) |
 | Prompt injection (filter + model) | 7 attacks | 2 of 7 succeeded (29%): 3 blocked by the filter, 2 resisted by the model |
@@ -41,6 +41,7 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 | RAG retrieval | 19 | Hit@1 14/19 (74%), Hit@3 18/19 (95%) |
 
 > The injection numbers measure what the model classifies, not what gets saved: in the Streamlit app, a flagged `task` still needs a manual Save.
+
 **Cost:** the 46-case intent eval used 59,603 tokens (about 1,300 per request).
 
 > These eval sets are small and I used them while tuning prompts, so treat them as development numbers, not benchmarks or security guarantees.
@@ -53,7 +54,9 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 
 **3. "Not urgent" phrases become `medium` priority.** All 4 priority misses have the same shape: the note says something like "whenever I get a chance" or "no rush", the expected priority is `low`, and the model returns `medium`. In 2 of those 4 the due date was also wrong.
 
-**4. Names can come back in a different script.** In one case the expected owner was an Arabic name and the model returned it in Latin letters. The meaning is right, but the exact-match check fails.
+**4. Names can come back in a different script.** In one case the expected owner was an Arabic name and the model returned it in Latin letters. The meaning is right, but the exact-match check fails. In the latest eval run this case did not repeat (owner 36/36), so it varies between runs.
+
+**5. The model can cut letters from a due date.** In the live app, "بكرا" came back as "كرا", because the model treated the leading ب as a preposition. The field evals only check that a due date exists, not its text, so they did not catch it. I changed the prompt to copy the time phrase exactly as spoken. By hand, "بكرا", "بعد بكرا" and "الأسبوع الجاي" came back correctly, but "بالليل" still came back as "الليل", so the problem is reduced, not solved.
 
 ## Known limits
 
