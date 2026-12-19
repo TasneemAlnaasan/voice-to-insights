@@ -129,6 +129,12 @@ SID = st.session_state["sid"]
 st.title("🎙️ Voice-to-Insight Agent")
 st.caption("Arabic / English note → classify → act")
 
+if os.getenv("NOTION_API_KEY") and os.getenv("NOTION_DATABASE_ID"):
+    st.info(
+        "Heads up: in this public demo, tasks you add are also saved to the author's "
+        "Notion database. Please don't enter personal or private information."
+    )
+
 st.subheader("1 · Voice")
 recorded = st.audio_input("Record a voice note")
 uploaded = st.file_uploader("…or upload a voice note (any audio or video file)")

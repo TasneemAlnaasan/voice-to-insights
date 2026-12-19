@@ -85,8 +85,7 @@ On Streamlit Community Cloud, put `GROQ_API_KEY` in the app's Secrets instead of
 
 ## Optional: Notion (personal use)
 
-If `NOTION_API_KEY` and `NOTION_DATABASE_ID` are set in `.env`, new tasks are also pushed to a Notion database. This is meant for running the app on your own machine: the public demo does not use it. The database needs the columns `Name` (title), `Owner` (text), `Due` (text) and `Priority` (select).
-
+If `NOTION_API_KEY` and `NOTION_DATABASE_ID` are set, new tasks are also pushed to a Notion database. While the public demo is online it writes to a database the author created for this project, so please don't enter private information. The database needs the columns `Name` (title), `Owner` (text), `Due` (text) and `Priority` (select).
 Run an eval (one at a time):
 
 ```bash
