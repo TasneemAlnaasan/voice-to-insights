@@ -69,6 +69,11 @@ def show_action(a):
     kind = a.get("type")
     if kind == "task_added":
         st.success("Task added: " + a["task"]["title"])
+        notion = a.get("notion") or {}
+        if notion.get("pushed"):
+            st.caption("✓ Pushed to Notion")
+        else:
+            st.caption("Notion: " + notion.get("reason", "n/a")[:120])
     elif kind == "caption_generated":
         st.markdown(f"**Caption for {a.get('platform')}** ({a.get('tone') or ''})")
         st.info(a.get("caption", ""))
