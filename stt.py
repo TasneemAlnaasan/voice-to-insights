@@ -7,7 +7,7 @@ TRANSCRIBE_BACKEND env var:
                         faster-whisper (CTranslate2 runtime). Fully offline.
 
 Both return {"transcript": str, "locale": str} and raise STTError on failure,
-so main.py doesn't care which one is active.
+so the callers don't care which one is active.
 
 Both accept the browser's recorded audio (webm/mp4/wav/m4a/mp3) directly —
 no ffmpeg binary and no in-browser conversion needed.
@@ -30,7 +30,7 @@ _MODEL_CACHE: dict = {}
 
 
 class STTError(RuntimeError):
-    """Raised when transcription fails, so main.py can surface it loudly."""
+    """Raised when transcription fails, so the UI can surface it loudly."""
 
 
 def active_backend() -> str:

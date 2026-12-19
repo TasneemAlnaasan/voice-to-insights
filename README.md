@@ -61,11 +61,12 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 ## Known limits
 
 - Eval sets are small and were used during tuning (see above).
-- The injection filter is not a security guarantee: 2 of 7 attacks still got through, it missed 2 of 6 held-out attacks, and it wrongly flagged 1 normal sentence out of 88. "Flagged" counts both `block` and `warn`. `block` stops the request; `warn` lets it through, but in the Streamlit app a flagged `task` needs a manual Save. The FastAPI UI (`main.py`) doesn't have this confirmation step yet.
+- The injection filter is not a security guarantee: 2 of 7 attacks still got through, it missed 2 of 6 held-out attacks, and it wrongly flagged 1 normal sentence out of 88. "Flagged" counts both `block` and `warn`. `block` stops the request; `warn` lets it through, but in the Streamlit app a flagged `task` needs a manual Save. 
 - Retrieval ranks the right section first in 74% of eval cases (and within the top 3 in 95%), so the single source shown under an answer is not always the section that held the answer.
 - The prompt asks for an answer in the question's language, but an English question got an Arabic answer (the notes are in Arabic). The content was right.
 - Outputs can vary between runs: one Arabic sentence got `low` priority in the live app but `medium` in an eval run.
 - Groq rate limits can stop an eval run halfway, so I run the evals one at a time and re-run if a run is cut off.
+- The demo is rate-limited (30 requests per 10 minutes, shared by all visitors), notes are capped at 2000 characters and uploads at 10 MB.
 
 ## Next steps
 
@@ -80,8 +81,11 @@ pip install -r requirements.txt
 echo "GROQ_API_KEY=your_key_here" > .env
 streamlit run streamlit_app.py
 ```
-
 On Streamlit Community Cloud, put `GROQ_API_KEY` in the app's Secrets instead of the repo.
+
+## Optional: Notion (personal use)
+
+If `NOTION_API_KEY` and `NOTION_DATABASE_ID` are set in `.env`, new tasks are also pushed to a Notion database. This is meant for running the app on your own machine: the public demo does not use it. The database needs the columns `Name` (title), `Owner` (text), `Due` (text) and `Priority` (select).
 
 Run an eval (one at a time):
 
@@ -102,6 +106,9 @@ db.py              SQLite task storage
 guardrails.py      injection scan (also applied to retrieved notes)
 rag/               retrieval + answer
 evals/             eval sets, scripts and saved results
+.streamlit/        Streamlit settings (upload size limit)
+normalization/     Arabic text normalization
+documents/         notes used by the question (RAG) intent
 ```
 
 ## Credit
