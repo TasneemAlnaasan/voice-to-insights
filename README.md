@@ -80,10 +80,14 @@ streamlit run streamlit_app.py
 ```
 On Streamlit Community Cloud, put `GROQ_API_KEY` in the app's Secrets instead of the repo.
 
-## Optional: Notion (personal use)
+## Notion integration
 
-If `NOTION_API_KEY` and `NOTION_DATABASE_ID` are set, new tasks are also pushed to a Notion database. While the public demo is online it writes to a database the author created for this project, so please don't enter private information. The database needs the columns `Name` (title), `Owner` (text), `Due` (text) and `Priority` (select).
-Run an eval (one at a time):
+## Optional: Notion
+
+If `NOTION_API_KEY` and `NOTION_DATABASE_ID` are set, new tasks are also pushed to a Notion database. Without them the app works the same and tasks stay in SQLite only.
+
+While the public demo is online, it is connected to a Notion database that I created for this project, so tasks added in the demo are also written there. Please don't enter private or personal information. 
+The database needs the columns `Name` (title), `Owner` (text), `Due` (text) and `Priority` (select).
 
 ```bash
 python evals/run_fields.py | tee evals/result_fields.txt
