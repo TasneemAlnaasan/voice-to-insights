@@ -82,8 +82,6 @@ On Streamlit Community Cloud, put `GROQ_API_KEY` in the app's Secrets instead of
 
 ## Notion integration
 
-## Optional: Notion
-
 If `NOTION_API_KEY` and `NOTION_DATABASE_ID` are set, new tasks are also pushed to a Notion database. Without them the app works the same and tasks stay in SQLite only.
 
 While the public demo is online, it is connected to a Notion database that I created for this project, so tasks added in the demo are also written there. Please don't enter private or personal information. 
