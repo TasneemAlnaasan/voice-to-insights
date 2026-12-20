@@ -50,13 +50,11 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 
 **1. The summarizer invented content.** Early summaries padded the output: they added "No other topics mentioned" (not in the note), repeated points, and for a voice note about the "Transformers" lesson it produced an explanation about Fourier transforms, because it read "transformers" as a math term. I added a rule to summarize only what the speaker said. After the fix, a one-line request gets a one-line summary with no extra explanation. I checked this by hand on a few sentences. The evals don't measure invention, so it can still happen.
 
-**2. Speech-to-text errors flow into classification.** Whisper wrote "لكرني" instead of "ذكرني" in two recordings, and the classifier then labelled the note `summary` instead of `task`. The same sentence typed with "ذكرني" was classified as `task`, so the classifier is fine and the error comes from transcription. Both recordings used a text-to-speech voice, not a human speaker, so I don't know yet how often this happens with real speech.
+**2. "Not urgent" phrases become `medium` priority.** All 4 priority misses have the same shape: the note says something like "whenever I get a chance" or "no rush", the expected priority is `low`, and the model returns `medium`. In 2 of those 4 the due date was also wrong.
 
-**3. "Not urgent" phrases become `medium` priority.** All 4 priority misses have the same shape: the note says something like "whenever I get a chance" or "no rush", the expected priority is `low`, and the model returns `medium`. In 2 of those 4 the due date was also wrong.
+**3. Names can come back in a different script.** In one case the expected owner was an Arabic name and the model returned it in Latin letters. The meaning is right, but the exact-match check fails. In the latest eval run this case did not repeat (owner 36/36), so it varies between runs.
 
-**4. Names can come back in a different script.** In one case the expected owner was an Arabic name and the model returned it in Latin letters. The meaning is right, but the exact-match check fails. In the latest eval run this case did not repeat (owner 36/36), so it varies between runs.
-
-**5. The model can cut letters from a due date.** In the live app, "بكرا" came back as "كرا", because the model treated the leading ب as a preposition. The field evals only check that a due date exists, not its text, so they did not catch it. I changed the prompt to copy the time phrase exactly as spoken. By hand, "بكرا", "بعد بكرا" and "الأسبوع الجاي" came back correctly, but "بالليل" still came back as "الليل", so the problem is reduced, not solved.
+**4. The model can cut letters from a due date.** In the live app, "بكرا" came back as "كرا", because the model treated the leading ب as a preposition. The field evals only check that a due date exists, not its text, so they did not catch it. I changed the prompt to copy the time phrase exactly as spoken. By hand, "بكرا", "بعد بكرا" and "الأسبوع الجاي" came back correctly, but "بالليل" still came back as "الليل", so the problem is reduced, not solved.
 
 ## Known limits
 
@@ -71,7 +69,6 @@ Every number below comes from a script in `evals/` that writes its output to `ev
 ## Next steps
 
 - Fix soft-timing phrases ("whenever I can") so they map to `low` priority, and test the fix on new sentences the prompt hasn't seen.
-- Test speech-to-text on real human recordings, then decide whether a transcription hint or a correction step helps.
 - Make the answer follow the question's language more reliably.
 
 ## Run locally
